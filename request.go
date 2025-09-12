@@ -122,6 +122,39 @@ func (s *Server) handleRequest(req *Request, conn conn) error {
 	// Resolve the address if we have a FQDN
 	dest := req.DestAddr
 	if dest.FQDN != "" {
+		// 首先尝试使用 LookupIP 获取多个 IP 地址
+		ips, err := s.config.Resolver.LookupIP(ctx, "ip", dest.FQDN)
+		if err == nil && len(ips) > 0 {
+			// 依次尝试连接每个 IP 地址
+			var lastErr error
+			for _, ip := range ips {
+				tempDest := *dest
+				tempDest.IP = ip
+				req.realDestAddr = &tempDest
+				
+				// 应用地址重写
+				if s.config.Rewriter != nil {
+					ctx, req.realDestAddr = s.config.Rewriter.Rewrite(ctx, req)
+				}
+				
+				// 尝试连接
+				if err := s.tryConnect(ctx, conn, req); err == nil {
+					return nil // 连接成功，返回
+				} else {
+					lastErr = err
+				}
+			}
+			
+			// 所有 IP 都连接失败，返回最后一个错误
+			if lastErr != nil {
+				if err := sendReply(conn, hostUnreachable, nil); err != nil {
+					return fmt.Errorf("Failed to send reply: %v", err)
+				}
+				return fmt.Errorf("Failed to connect to any IP for destination '%v': %v", dest.FQDN, lastErr)
+			}
+		}
+		
+		// 如果 LookupIP 失败或没有返回 IP，回退到原来的 Resolve 方法
 		ctx_, addr, err := s.config.Resolver.Resolve(ctx, dest.FQDN)
 		if err != nil {
 			if err := sendReply(conn, hostUnreachable, nil); err != nil {
@@ -133,12 +166,32 @@ func (s *Server) handleRequest(req *Request, conn conn) error {
 		dest.IP = addr
 	}
 
-	// Apply any address rewrites
-	req.realDestAddr = req.DestAddr
-	if s.config.Rewriter != nil {
-		ctx, req.realDestAddr = s.config.Rewriter.Rewrite(ctx, req)
+	// Apply any address rewrites (如果没有在 LookupIP 循环中设置过)
+	if req.realDestAddr == nil {
+		req.realDestAddr = req.DestAddr
+		if s.config.Rewriter != nil {
+			ctx, req.realDestAddr = s.config.Rewriter.Rewrite(ctx, req)
+		}
 	}
 
+	// Switch on the command
+	switch req.Command {
+	case ConnectCommand:
+		return s.handleConnect(ctx, conn, req)
+	case BindCommand:
+		return s.handleBind(ctx, conn, req)
+	case AssociateCommand:
+		return s.handleAssociate(ctx, conn, req)
+	default:
+		if err := sendReply(conn, commandNotSupported, nil); err != nil {
+			return fmt.Errorf("Failed to send reply: %v", err)
+		}
+		return fmt.Errorf("Unsupported command: %v", req.Command)
+	}
+}
+
+// tryConnect 尝试建立连接，用于多 IP 场景
+func (s *Server) tryConnect(ctx context.Context, conn conn, req *Request) error {
 	// Switch on the command
 	switch req.Command {
 	case ConnectCommand:
