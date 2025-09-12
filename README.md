@@ -2,9 +2,13 @@
 
 ## 项目简介
 
-go-socks5 是一个用 Go 语言实现的 SOCKS5 代理服务器库。它提供了完整的 SOCKS5 协议支持，使您能够轻松构建功能强大的代理服务器。
+go-socks5 是一个用 Go 语言实现的 SOCKS5 代理服务器库。它提供了完整的 SOCKS5
+协议支持，使您能够轻松构建功能强大的代理服务器。
 
-SOCKS5 是一种网络代理协议，位于 OSI 模型的会话层，允许客户端通过代理服务器与目标服务器建立连接。与 HTTP 代理不同，SOCKS5 代理可以处理任何类型的网络流量，包括 TCP 和 UDP，使其成为网络穿透、隐私保护和流量路由的理想选择。
+SOCKS5 是一种网络代理协议，位于 OSI
+模型的会话层，允许客户端通过代理服务器与目标服务器建立连接。与 HTTP
+代理不同，SOCKS5 代理可以处理任何类型的网络流量，包括 TCP 和
+UDP，使其成为网络穿透、隐私保护和流量路由的理想选择。
 
 ### 核心特性
 
@@ -28,11 +32,13 @@ SOCKS5 是一种网络代理协议，位于 OSI 模型的会话层，允许客�
 
 - **格式化** - 代码格式化改进
 - **Update request.go implementation** - 增强请求处理实现
-- **feat(resolver): 添加LookupIP方法到NameResolver接口** - 为NameResolver接口添加LookupIP方法
+- **feat(resolver): 添加LookupIP方法到NameResolver接口** -
+  为NameResolver接口添加LookupIP方法
 
 ## 功能特性
 
 ### 支持的协议功能
+
 - **无认证模式** - 支持无需身份验证的连接
 - **用户名/密码认证** - 基于用户名和密码的身份验证
 - **CONNECT 命令** - 支持 TCP 连接代理
@@ -40,6 +46,7 @@ SOCKS5 是一种网络代理协议，位于 OSI 模型的会话层，允许客�
 - **ASSOCIATE 命令** - 支持 UDP 关联（待实现）
 
 ### 扩展功能
+
 - **自定义 DNS 解析** - 通过 NameResolver 接口实现灵活的域名解析策略
 - **访问控制规则** - 通过 RuleSet 接口实现细粒度的访问控制
 - **地址重写** - 支持透明的地址重写和转换
@@ -171,7 +178,9 @@ func main() {
 
 ## NameResolver 使用指南
 
-`NameResolver` 接口允许您为 SOCKS5 代理服务器实现自定义的 DNS 解析功能。这对于需要特殊域名解析策略、DNS 缓存或其他自定义解析逻辑的场景非常有用。
+`NameResolver` 接口允许您为 SOCKS5 代理服务器实现自定义的 DNS
+解析功能。这对于需要特殊域名解析策略、DNS
+缓存或其他自定义解析逻辑的场景非常有用。
 
 ### 接口定义
 
@@ -185,7 +194,8 @@ type NameResolver interface {
 ### 方法说明
 
 - **Resolve(ctx, name)**: 将域名解析为 IP 地址，主要用于传统的域名解析
-- **LookupIP(ctx, network, host)**: 根据网络类型（"tcp"、"udp"、"ip"等）查找主机的所有 IP 地址
+- **LookupIP(ctx, network, host)**:
+  根据网络类型（"tcp"、"udp"、"ip"等）查找主机的所有 IP 地址
 
 ### 自定义 NameResolver 示例
 
@@ -367,4 +377,5 @@ conf := &socks5.Config{
 }
 ```
 
-`DNSResolver` 为 `LookupIP` 方法使用 Go 的 `net.DefaultResolver`，为 `Resolve` 方法使用传统的 IP 地址解析。
+`DNSResolver` 为 `LookupIP` 方法使用 Go 的 `net.DefaultResolver`，为 `Resolve`
+方法使用传统的 IP 地址解析。

@@ -1,14 +1,18 @@
 # CLAUDE.md
 
-This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
+This file provides guidance to Claude Code (claude.ai/code) when working with
+code in this repository.
 
 ## Project Overview
 
-This is a Go implementation of a SOCKS5 proxy server. The package provides a configurable SOCKS5 server that supports authentication, custom DNS resolution, and rule-based access control.
+This is a Go implementation of a SOCKS5 proxy server. The package provides a
+configurable SOCKS5 server that supports authentication, custom DNS resolution,
+and rule-based access control.
 
 ## Development Commands
 
 ### Building and Testing
+
 ```bash
 # Run all tests
 go test ./...
@@ -30,6 +34,7 @@ go fmt ./...
 ```
 
 ### Dependencies
+
 - Go 1.24.0+ (toolchain go1.24.7)
 - golang.org/x/net v0.44.0
 
@@ -114,15 +119,21 @@ type Config struct {
 
 ## Important Implementation Details
 
-- **Default Behavior**: If no auth methods are provided, defaults to NoAuth. If no resolver provided, uses DNSResolver. If no rules provided, uses PermitAll.
-- **Concurrency**: Each connection is handled in a separate goroutine in `Serve()`
-- **Error Handling**: Errors are logged using the configured logger before being returned
-- **Context Support**: Uses `golang.org/x/net/context` throughout for cancellation and timeouts
-- **Address Types**: Supports IPv4, IPv6, and FQDN address types in SOCKS5 requests
+- **Default Behavior**: If no auth methods are provided, defaults to NoAuth. If
+  no resolver provided, uses DNSResolver. If no rules provided, uses PermitAll.
+- **Concurrency**: Each connection is handled in a separate goroutine in
+  `Serve()`
+- **Error Handling**: Errors are logged using the configured logger before being
+  returned
+- **Context Support**: Uses `golang.org/x/net/context` throughout for
+  cancellation and timeouts
+- **Address Types**: Supports IPv4, IPv6, and FQDN address types in SOCKS5
+  requests
 
 ## Testing
 
 Test files follow the pattern `*_test.go` and cover:
+
 - Unit tests for all major components
 - Authentication testing
 - Request parsing and validation
@@ -132,5 +143,6 @@ Test files follow the pattern `*_test.go` and cover:
 ## Future Enhancements
 
 The TODO list mentions missing support for:
+
 - BIND command implementation
 - ASSOCIATE command implementation
