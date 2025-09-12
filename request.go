@@ -131,12 +131,12 @@ func (s *Server) handleRequest(req *Request, conn conn) error {
 				tempDest := *dest
 				tempDest.IP = ip
 				req.realDestAddr = &tempDest
-				
+
 				// 应用地址重写
 				if s.config.Rewriter != nil {
 					ctx, req.realDestAddr = s.config.Rewriter.Rewrite(ctx, req)
 				}
-				
+
 				// 尝试连接
 				if err := s.tryConnect(ctx, conn, req); err == nil {
 					return nil // 连接成功，返回
@@ -144,7 +144,7 @@ func (s *Server) handleRequest(req *Request, conn conn) error {
 					lastErr = err
 				}
 			}
-			
+
 			// 所有 IP 都连接失败，返回最后一个错误
 			if lastErr != nil {
 				if err := sendReply(conn, hostUnreachable, nil); err != nil {
@@ -153,7 +153,7 @@ func (s *Server) handleRequest(req *Request, conn conn) error {
 				return fmt.Errorf("Failed to connect to any IP for destination '%v': %v", dest.FQDN, lastErr)
 			}
 		}
-		
+
 		// 如果 LookupIP 失败或没有返回 IP，回退到原来的 Resolve 方法
 		ctx_, addr, err := s.config.Resolver.Resolve(ctx, dest.FQDN)
 		if err != nil {
